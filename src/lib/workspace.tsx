@@ -32,6 +32,7 @@ export type Page =
   | "habits"
   | "sleep"
   | "meals"
+  | "finance"
   | "thoughts"
   | "notes"
   | "tags"
@@ -114,6 +115,7 @@ const pages: Page[] = [
   "habits",
   "sleep",
   "meals",
+  "finance",
   "thoughts",
   "notes",
   "tags",

@@ -39,6 +39,7 @@ import Navigation, {
 } from "./components/Navigation";
 const Auth = lazy(() => import("./components/Auth"));
 const Tags = lazy(() => import("./components/Tags"));
+const Finance = lazy(() => import("./components/Finance"));
 const Meals = lazy(() => import("./components/Meals"));
 const Editor = lazy(() => import("./components/Editor"));
 const Settings = lazy(() => import("./components/Settings"));
@@ -268,6 +269,8 @@ function Shell({
     <Sleep />
   ) : page === "meals" ? (
     <Meals />
+  ) : page === "finance" ? (
+    <Finance />
   ) : page === "thoughts" ? (
     <Thoughts />
   ) : page === "tags" ? (
@@ -312,7 +315,9 @@ function Shell({
               <span className="breadcrumb-current">
                 {page === "home"
                   ? "Overview"
-                  : page.charAt(0).toUpperCase() + page.slice(1)}
+                  : page === "finance"
+                    ? "Money"
+                    : page.charAt(0).toUpperCase() + page.slice(1)}
               </span>
             </div>
             <div className="topbar-actions">

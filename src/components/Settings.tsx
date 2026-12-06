@@ -245,7 +245,7 @@ export default function Settings({ onExit }: { onExit: () => void }) {
                     !(await confirm({
                       title: "Reset the sample workspace?",
                       description:
-                        "Your sample records, drafts, Trash and focus history will be reset. Your real workspace and appearance preferences stay as they are.",
+                        "Your sample records, Money ledger, drafts, Trash and focus history will be reset. Your real workspace and appearance preferences stay as they are.",
                       confirmLabel: "Reset sample",
                       cancelLabel: "Keep exploring",
                     }))
@@ -258,6 +258,7 @@ export default function Settings({ onExit }: { onExit: () => void }) {
                     localStorage.removeItem("one-activity-v1:demo");
                     localStorage.removeItem("one-log-drafts-v1:demo");
                     localStorage.removeItem("one-pomodoro-v1:demo");
+                    localStorage.removeItem("one-finance-v1:demo");
                     window.dispatchEvent(
                       new StorageEvent("storage", {
                         key: "one-pomodoro-v1:demo",
