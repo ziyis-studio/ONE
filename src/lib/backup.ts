@@ -18,6 +18,7 @@ export type DeviceData = {
   preferences: { primaryColor?: string; timeZone?: string };
 };
 export type PortableBackup = Backup & {
+  finance?: unknown;
   device: DeviceData;
   images: { ref: string; type: string; base64: string }[];
 };
@@ -26,6 +27,7 @@ export function parsePortableBackup(raw: unknown): PortableBackup {
   const core = parseBackup(raw);
   const extra = z
     .object({
+      finance: z.unknown().optional(),
       device: z
         .object({
           drafts: z.array(draftSchema).max(1000).default([]),
@@ -73,7 +75,12 @@ export function parsePortableBackup(raw: unknown): PortableBackup {
     throw new Error(
       "This backup is missing an attached image. Export a new complete backup.",
     );
-  return { ...core, device: extra.device, images: extra.images };
+  return {
+    ...core,
+    device: extra.device,
+    images: extra.images,
+    ...(extra.finance !== undefined ? { finance: extra.finance } : {}),
+  };
 }
 function encode(bytes: Uint8Array) {
   let raw = "";

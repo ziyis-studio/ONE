@@ -11,6 +11,7 @@ const titles: Record<Page, string> = {
   schedule: "Schedule",
   habits: "Habits",
   sleep: "Sleep",
+  finance: "Money",
   meals: "Meals",
   thoughts: "Thoughts",
   notes: "Notes",

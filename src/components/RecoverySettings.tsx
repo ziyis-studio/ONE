@@ -1,3 +1,8 @@
+import {
+  ledgerBackup,
+  validateFinanceBackup,
+  financeRequest,
+} from "../lib/finance";
 import { useEffect, useRef, useState } from "react";
 import {
   Download,
@@ -28,6 +33,8 @@ import "./recovery.css";
 export default function RecoverySettings() {
   const {
     scope,
+    demo,
+    today,
     data,
     busy,
     edit,
@@ -50,6 +57,7 @@ export default function RecoverySettings() {
     [operation, setOperation] = useState(""),
     [error, setError] = useState(""),
     [pending, setPending] = useState<PortableBackup | null>(null),
+    [restoreKey, setRestoreKey] = useState(crypto.randomUUID()),
     [asCopy, setAsCopy] = useState(false),
     [preferences, setPreferences] = useState(false),
     [draftLimit, setDraftLimit] = useState(5);
@@ -289,8 +297,8 @@ export default function RecoverySettings() {
           <div>
             <h2 id="backup-heading">Backup & restore</h2>
             <p>
-              Keep a complete copy of your workspace, logs, focus history,
-              Trash, drafts and attached images.
+              Keep a complete copy of your workspace, Money ledger, logs, focus
+              history, Trash, drafts and attached images.
             </p>
           </div>
         </header>
@@ -305,6 +313,7 @@ export default function RecoverySettings() {
                   scope,
                   { primaryColor, timeZone: zone },
                 );
+                backup.finance = await ledgerBackup(demo, today);
                 const json = JSON.stringify(backup);
                 if (new Blob([json]).size > BACKUP_LIMIT)
                   throw new Error("This backup exceeds the 50 MB file limit.");
@@ -363,6 +372,9 @@ export default function RecoverySettings() {
                     );
                   }
                 }
+                if (backup.finance !== undefined)
+                  await validateFinanceBackup(demo, today, backup.finance);
+                setRestoreKey(crypto.randomUUID());
                 setPending(backup);
                 setAsCopy(!!backup.ownerId && backup.ownerId !== scope);
                 setPreferences(false);
@@ -382,8 +394,10 @@ export default function RecoverySettings() {
               {pending.workspace.tasks.length} tasks ·{" "}
               {pending.workspace.projects.length} projects ·{" "}
               {pending.workspace.notes.length} notes · {pending.sessions.length}{" "}
-              sessions · {pending.trash.filter((e) => !e.restoredAt).length}{" "}
-              items in Trash · {pending.device.drafts.length} drafts ·{" "}
+              sessions{" "}
+              {pending.finance !== undefined ? "· Money ledger included " : ""}{" "}
+              · {pending.trash.filter((e) => !e.restoredAt).length} items in
+              Trash · {pending.device.drafts.length} drafts ·{" "}
               {pending.images.length} images · {pending.activity?.length || 0}{" "}
               log entries
             </p>
@@ -425,6 +439,36 @@ export default function RecoverySettings() {
                       );
                     await restoreImages(pending, scope);
                     const map = await importBackup(core, asCopy);
+                    if (pending.finance !== undefined) {
+                      try {
+                        await financeRequest(
+                          demo,
+                          today,
+                          {
+                            month: today.slice(0, 7),
+                            currency: "MYR",
+                            kind: "all",
+                            q: "",
+                            offset: 0,
+                          },
+                          {
+                            command: {
+                              type: "restore",
+                              ledger: pending.finance,
+                              asCopy,
+                              restoreKey,
+                            },
+                          },
+                        );
+                      } catch (e) {
+                        throw new Error(
+                          "Workspace items were restored. Could not confirm the Money ledger restore: " +
+                            message(e) +
+                            " You can retry this import; ledger copies use the same identities.",
+                        );
+                      }
+                    }
+
                     try {
                       restoreLocalHistory(core, scope, map);
                       await restoreDrafts(pending, scope, map);
